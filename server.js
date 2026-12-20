@@ -51,31 +51,7 @@ function clampRange(val, min, max, def) {
   return Math.max(min, Math.min(max, v));
 }
 
-function playerPublic(p) {
-  return {
-    type: 'playerUpdate',
-    id: p.id,
-    color: p.color,
-    skin: p.skin || 'steve',
-    x: p.x,
-    y: p.y,
-    z: p.z,
-    yaw: p.yaw,
-    hp: p.hp,
-    armor: p.armor || 0,
-    playerScale: p.playerScale || 1.0,
-    holdingWeapon: p.holdingWeapon || 0,
-    holdingItem: p.holdingItem || 'ramp',
-    isSwinging: !!p.isSwinging,
-    isAdmin: !!p.isAdmin,
-    godMode: !!p.godMode,
-    isShattered: !!p.isShattered,
-    driving: !!p.driving,
-    marble: !!p.marble,
-    mq: p.mq || [0, 0, 0, 1],
-    rag: p.rag
-  };
-}
+
 
 function carPublic(c) {
   return {
@@ -314,10 +290,9 @@ function handlePacket(client, rawText) {
   if (!msg || typeof msg !== 'object') return;
   const mtype = msg.type;
   let pid = client.playerId;
-
   if (mtype === 'join') {
-    let rawId = String(msg.id || '').replace(/[^\w-]/g, '').substring(0, 18);
-    if (!rawId || (!rawId.startsWith('Anon_') && !rawId.startsWith('Steve_') && !rawId.startsWith('Player_'))) {
+    let rawId = String(msg.name || msg.id || '').trim().replace(/[^\w-]/g, '').substring(0, 16);
+    if (!rawId) {
       rawId = 'Steve_' + Math.random().toString(36).substring(2, 7);
     }
     if (pid && pid !== rawId && players[pid] && players[pid].client === client) {
@@ -335,7 +310,8 @@ function handlePacket(client, rawText) {
     const p = {
       id: rawId,
       color,
-      skin: String(msg.skin || 'steve').substring(0, 65536),
+      skin: String(msg.skin || 'steve').substring(0, 150000),
+      modelParams: sanitizeModelParams(msg.modelParams),
       x: clampNum(msg.x, 0, 500),
       y: clampNum(msg.y, 15, 500),
       z: clampNum(msg.z, 8, 500),
@@ -376,6 +352,33 @@ function handlePacket(client, rawText) {
     broadcast(playerPublic(p), client);
   }
 
+  else if (mtype === 'changeName') {
+    const rawName = String(msg.name || '').trim().replace(/[^\w-]/g, '').substring(0, 16);
+    if (!rawName || rawName.length < 2) {
+      sendToClient(client, { type: 'nameChangeResult', success: false, reason: 'İsim en az 2 karakter olmalıdır!' });
+      return;
+    }
+    if (players[rawName] && players[rawName].client !== client) {
+      sendToClient(client, { type: 'nameChangeResult', success: false, reason: 'Bu isim zaten kullanımda!' });
+      return;
+    }
+    const oldP = players[pid];
+    if (!oldP) return;
+    delete players[pid];
+    oldP.id = rawName;
+    client.playerId = rawName;
+    players[rawName] = oldP;
+    if (portalsByPlayer[pid]) {
+      portalsByPlayer[rawName] = portalsByPlayer[pid];
+      delete portalsByPlayer[pid];
+      if (portalsByPlayer[rawName].blue) portalsByPlayer[rawName].blue.ownerId = rawName;
+      if (portalsByPlayer[rawName].orange) portalsByPlayer[rawName].orange.ownerId = rawName;
+    }
+    sendToClient(client, { type: 'nameChangeResult', success: true, newId: rawName });
+    broadcastAll({ type: 'playerRenamed', oldId: pid, newId: rawName, player: playerPublic(oldP) });
+    systemChat(`👤 ${pid} artık "${rawName}" olarak biliniyor!`, null, '#38bdf8');
+  }
+
   else if (mtype === 'playerUpdate') {
     const p = players[pid];
     if (!p) return;
@@ -389,6 +392,7 @@ function handlePacket(client, rawText) {
     if (typeof msg.holdingWeapon === 'number') p.holdingWeapon = msg.holdingWeapon;
     if (typeof msg.holdingItem === 'string') p.holdingItem = msg.holdingItem.substring(0, 30);
     p.isSwinging = Boolean(msg.isSwinging);
+    if (msg.modelParams) p.modelParams = sanitizeModelParams(msg.modelParams);
 
     const scaleSpeedFactor = Math.max(1.0, Math.sqrt(p.playerScale || 1.0));
     const recentlyUsedPortal = (Date.now() - (p.lastPortalTime || 0)) < 4000 || anyActivePortalPairExists();
@@ -409,7 +413,7 @@ function handlePacket(client, rawText) {
     p.x = nx; p.y = ny; p.z = nz;
     p.yaw = clampNum(msg.yaw, 0, 20);
     if (HEX_RE.test(msg.color)) p.color = msg.color;
-    if (typeof msg.skin === 'string') p.skin = msg.skin.substring(0, 65536);
+    if (typeof msg.skin === 'string') p.skin = msg.skin.substring(0, 150000);
     p.isShattered = Boolean(msg.isShattered);
     p.driving = Boolean(msg.driving);
     p.marble = Boolean(msg.marble);
@@ -419,7 +423,6 @@ function handlePacket(client, rawText) {
   }
 
   else if (mtype === 'placePortal') {
-    if (!pid) return;
     const isOrange = Boolean(msg.isOrange);
     const fallbackScale = clampRange(msg.scale, 0.4, 5.0, 1.5);
     const scaleX = clampRange(msg.scaleX, 0.4, 5.0, fallbackScale);

@@ -68,6 +68,17 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
 .kb-btn.listening{background:#f59e0b;color:#000;border-color:#fff}
 #startScreen{z-index:9999;position:fixed;inset:0}
 .skin-preview-box{width:64px;height:64px;image-rendering:pixelated;border:2px solid #38bdf8;border-radius:6px;background:#1e293b}
+#skinStudioModal{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(10,15,30,.98);border:2px solid #34d399;box-shadow:0 0 35px rgba(52,211,153,.35);border-radius:16px;padding:18px 20px;z-index:110;width:780px;max-width:96vw;max-height:92vh;overflow-y:auto;pointer-events:auto}
+.studio-tab-btn{padding:7px 14px;font-size:.78rem;font-weight:700;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#94a3b8;cursor:pointer;transition:all .15s}
+.studio-tab-btn:hover{background:rgba(52,211,153,.15);color:#fff}
+.studio-tab-btn.active{background:rgba(52,211,153,.25);border-color:#34d399;color:#34d399}
+.pixel-tool-btn{padding:5px 9px;font-size:.74rem;font-weight:700;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#e2e8f0;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:4px}
+.pixel-tool-btn:hover{background:rgba(0,255,255,.2);border-color:#38bdf8}
+.pixel-tool-btn.active{background:#0284c7;border-color:#38bdf8;color:#fff}
+.palette-chip{width:22px;height:22px;border-radius:4px;border:1px solid rgba(255,255,255,.3);cursor:pointer;transition:transform .1s}
+.palette-chip:hover{transform:scale(1.15);border-color:#fff}
+#studioDrawCanvas{display:block;width:280px;height:280px;image-rendering:pixelated;image-rendering:crisp-edges;border:2px solid #34d399;border-radius:8px;background:#1e293b;cursor:crosshair;touch-action:none}
+#studio3DCanvas{display:block;width:100%;height:100%;border-radius:8px}
 </style>
 </head>
 <body>
@@ -76,11 +87,25 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
   <p class="text-sm md:text-base text-emerald-300 mb-3 tracking-widest uppercase font-semibold text-center">Bloklu Karakter + Özel Skin Yükleyici + Portallar 🟩⛏️</p>
  
   <div class="w-96 max-w-full bg-black/80 border-2 border-emerald-500/50 rounded-xl p-3.5 mb-3">
-    <div class="flex items-center justify-between mb-2.5">
-      <span class="text-xs uppercase tracking-wider text-emerald-300 font-bold">👤 Oyuncu Kimliği</span>
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-xs uppercase tracking-wider text-emerald-300 font-bold">👤 Karakter &amp; Kimlik</span>
       <span id="userAuthBadge" class="text-xs px-2.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-mono font-bold">Steve_0000</span>
     </div>
- 
+
+    <!-- OYUNCU ADI (NICKNAME) GİRİŞİ -->
+    <div class="mb-2.5">
+      <label for="startPlayerNameInput" class="text-[11px] font-bold text-gray-300 block mb-1">Oyuncu / Karakter Adınız</label>
+      <div class="flex gap-1.5">
+        <input id="startPlayerNameInput" type="text" maxlength="16" placeholder="Karakter Adınızı Girin..." class="flex-grow min-w-0 px-2.5 py-1.5 bg-gray-900 border border-emerald-500/50 rounded-lg text-white font-mono font-bold text-xs focus:outline-none focus:border-emerald-300">
+        <button id="startRandomNameBtn" type="button" class="px-2.5 py-1.5 bg-gray-800 hover:bg-gray-700 text-cyan-300 border border-cyan-500/40 rounded-lg font-bold text-xs cursor-pointer" title="Rastgele İsim Üret">🎲</button>
+      </div>
+    </div>
+
+    <!-- KARAKTER STÜDYOSU (SKİN MAKERR & MODEL EDİTÖRÜ) BUTONU -->
+    <button id="startOpenStudioBtn" type="button" class="w-full flex items-center justify-center gap-2 py-2 px-3 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-bold rounded-lg text-xs cursor-pointer shadow-md mb-2.5 border border-emerald-400/40">
+      <span>🎨</span> <span>Karakter Stüdyosu (Skin Çizici &amp; Model)</span>
+    </button>
+
     <!-- HIZLI SKİN SEÇİMİ VE YÜKLEME KUTUSU -->
     <div class="bg-gray-900/90 border border-emerald-500/30 rounded-lg p-2.5 mb-2.5">
       <div class="flex items-center justify-between gap-2 mb-2">
@@ -103,8 +128,8 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
         <input type="file" id="startSkinFileInput" accept="image/png" class="hidden">
       </label>
     </div>
- 
-    <button id="anonLoginBtn" type="button" class="w-full flex items-center justify-center gap-2 py-2 px-3 bg-gray-800 hover:bg-gray-700 text-cyan-300 border border-cyan-500/40 font-bold rounded-lg text-xs cursor-pointer mb-2">
+
+    <button id="anonLoginBtn" type="button" class="w-full flex items-center justify-center gap-2 py-1.5 px-3 bg-gray-800 hover:bg-gray-700 text-cyan-300 border border-cyan-500/40 font-bold rounded-lg text-xs cursor-pointer mb-2">
       <span>🎲</span> Yeni Anonim Kimlik Oluştur
     </button>
  
@@ -152,6 +177,8 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
 <div id="topBar" class="no-select">
   <div class="flex gap-1.5 flex-wrap">
     <button id="mainMenuBtn" type="button" class="ui-btn text-xs" style="border-color:#f43f5e" title="Ana Menüye Dön (ESC)">🏠 Ana Menü</button>
+    <button id="topBarStudioBtn" type="button" class="ui-btn text-xs" style="border-color:#34d399;color:#6ee7b7" title="Skin Çizici &amp; Model Editörü">🎨 Skin &amp; Model</button>
+    <button id="topBarNameBtn" type="button" class="ui-btn text-xs" style="border-color:#38bdf8;color:#7dd3fc" title="Karakter Adını Değiştir">👤 <span id="topBarNameLabel">Steve</span></button>
     <button id="buildBtn" type="button" class="ui-btn text-xs" style="border-color:#34d399">🧱 Objeler (B)</button>
     <button id="randomPropBtn" type="button" class="ui-btn text-xs" style="border-color:#f43f5e">🎲 Rastgele (G)</button>
     <button id="fingerModeBtn" type="button" class="ui-btn text-xs" style="border-color:#38bdf8">🌀 Mod: Portal (V)</button>
@@ -290,10 +317,13 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
         </select>
       </div>
     </div>
-    <label class="w-full flex items-center justify-center gap-2 py-2 px-3 bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-600 hover:to-teal-600 text-white font-bold rounded-lg text-xs cursor-pointer border border-emerald-400/40">
+    <label class="w-full flex items-center justify-center gap-2 py-2 px-3 bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-600 hover:to-teal-600 text-white font-bold rounded-lg text-xs cursor-pointer border border-emerald-400/40 mb-2">
       <span>📥</span> <span>Minecraft Skin Dosyası (.png) Yükle</span>
       <input type="file" id="skinFileInput" accept="image/png" class="hidden">
     </label>
+    <button id="settingsOpenStudioBtn" type="button" class="w-full py-2 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-bold rounded-lg text-xs cursor-pointer shadow border border-emerald-400/40 flex items-center justify-center gap-1.5">
+      <span>🎨</span> <span>Gelişmiş Skin Maker &amp; Model Editörünü Aç</span>
+    </button>
   </div>
  
   <!-- GRAFİK AYARLARI BÖLÜMÜ -->
@@ -337,6 +367,256 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
     <button id="returnMainMenuBtn" type="button" class="py-2 bg-rose-700 hover:bg-rose-600 rounded font-bold text-xs cursor-pointer">🏠 Ana Menüye Dön</button>
   </div>
   <button id="closeSettingsBtn" type="button" class="w-full py-2 bg-gray-700 hover:bg-gray-600 rounded font-bold text-sm cursor-pointer">Kapat</button>
+</div>
+
+<!-- KARAKTER STÜDYOSU: SKİN MAKER + MODEL EDİTÖRÜ + İSİM AYARLAMA -->
+<div id="skinStudioModal" class="no-select">
+  <div class="modal-header" style="color:#34d399;border-color:rgba(52,211,153,.35)">
+    <div class="flex items-center gap-2">
+      <span>🎨 Karakter Stüdyosu</span>
+      <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 font-mono font-semibold">Skin Maker + Model Editörü</span>
+    </div>
+    <button id="closeSkinStudioTop" type="button" class="text-sm text-gray-300 hover:text-white cursor-pointer px-2 py-0.5">✕</button>
+  </div>
+
+  <!-- SEKMELER (TABS) -->
+  <div class="flex gap-2 border-b border-gray-800 pb-2.5 mb-3.5">
+    <button id="tabSkinBtn" type="button" class="studio-tab-btn active">🎨 Skin Çizici (Pixel Maker)</button>
+    <button id="tabModelBtn" type="button" class="studio-tab-btn">🗿 Model Editörü (Oranlar)</button>
+    <button id="tabNameBtn" type="button" class="studio-tab-btn">👤 İsim &amp; Kimlik</button>
+  </div>
+
+  <!-- TAB 1: SKİN ÇİZİCİ (PIXEL MAKER) -->
+  <div id="tabSkinContent">
+    <!-- Üst Araç Çubuğu: Bölge Seçimi + Çizim Araçları -->
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-gray-900/90 border border-emerald-500/30 rounded-lg p-2.5 mb-3">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <label class="text-[11px] font-bold text-emerald-300 mr-1">Bölge:</label>
+        <select id="studioRegionSelect" class="bg-gray-950 border border-emerald-500/50 rounded px-2 py-1 text-xs text-white font-semibold">
+          <option value="face">🧑 Ön Yüz (Face)</option>
+          <option value="head_full">👤 Kafa (Tam 360°)</option>
+          <option value="hat">🎩 Şapka / Kask Katmanı</option>
+          <option value="torso">👕 Gövde (Ön)</option>
+          <option value="torso_full">👕 Gövde (Tam)</option>
+          <option value="arm_r">💪 Sağ Kol</option>
+          <option value="arm_l">💪 Sol Kol</option>
+          <option value="leg_r">🦵 Sağ Bacak</option>
+          <option value="leg_l">🦵 Sol Bacak</option>
+          <option value="all">🗺️ Tüm 64x64 Texture</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="toolPenBtn" type="button" class="pixel-tool-btn active" title="Kalem">✏️ Kalem</button>
+        <button id="toolBucketBtn" type="button" class="pixel-tool-btn" title="Boya Kovası (Doldur)">🪣 Kova</button>
+        <button id="toolEraserBtn" type="button" class="pixel-tool-btn" title="Silgi">🧹 Silgi</button>
+        <button id="toolPickerBtn" type="button" class="pixel-tool-btn" title="Renk Damlalığı">💉 Damlalık</button>
+        <button id="toolUndoBtn" type="button" class="pixel-tool-btn" title="Geri Al">↩️ Geri</button>
+        <button id="toolClearPartBtn" type="button" class="pixel-tool-btn text-rose-300" title="Seçili Bölgeyi Temizle">🗑️</button>
+        <label class="flex items-center gap-1 text-[11px] text-gray-300 cursor-pointer ml-1">
+          <input type="checkbox" id="studioGridToggle" checked class="w-3.5 h-3.5 accent-emerald-500">
+          <span>Grid</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Ana Çizim Alanı: Sol Çizim Kanvası + Sağ Canlı 3D Önizleme & Minimap -->
+    <div class="flex flex-col md:flex-row gap-4 items-center justify-center mb-3">
+      <!-- SOL: 2D Piksel Çizim Alanı & Renkler -->
+      <div class="flex flex-col items-center">
+        <canvas id="studioDrawCanvas" width="280" height="280"></canvas>
+        <div class="flex items-center justify-between w-full mt-2 px-1">
+          <div class="flex items-center gap-2">
+            <input type="color" id="studioColorInput" value="#00aaaa" class="w-7 h-7 rounded border border-gray-600 cursor-pointer bg-transparent">
+            <span id="studioColorHex" class="font-mono text-xs font-bold text-cyan-300">#00aaaa</span>
+          </div>
+          <span id="studioCoordLabel" class="font-mono text-[11px] text-gray-400">X: 0 | Y: 0</span>
+        </div>
+        <!-- Hızlı Palet Renkleri -->
+        <div class="flex flex-wrap gap-1.5 mt-2 justify-center max-w-[280px]">
+          <button type="button" class="palette-chip" style="background:#db9d75" data-color="#db9d75" title="Ten 1"></button>
+          <button type="button" class="palette-chip" style="background:#e5a583" data-color="#e5a583" title="Ten 2"></button>
+          <button type="button" class="palette-chip" style="background:#8f4f34" data-color="#8f4f34" title="Ten Koyu"></button>
+          <button type="button" class="palette-chip" style="background:#4a3219" data-color="#4a3219" title="Kahverengi Saç"></button>
+          <button type="button" class="palette-chip" style="background:#d66224" data-color="#d66224" title="Kızıl Saç"></button>
+          <button type="button" class="palette-chip" style="background:#fef08a" data-color="#fef08a" title="Sarı Saç"></button>
+          <button type="button" class="palette-chip" style="background:#00aaaa" data-color="#00aaaa" title="Steve Tişörtü"></button>
+          <button type="button" class="palette-chip" style="background:#293594" data-color="#293594" title="Kot Pantolon"></button>
+          <button type="button" class="palette-chip" style="background:#22c55e" data-color="#22c55e" title="Yeşil"></button>
+          <button type="button" class="palette-chip" style="background:#ef4444" data-color="#ef4444" title="Kırmızı"></button>
+          <button type="button" class="palette-chip" style="background:#38bdf8" data-color="#38bdf8" title="Elmas Mavisi"></button>
+          <button type="button" class="palette-chip" style="background:#eab308" data-color="#eab308" title="Altın Sarısı"></button>
+          <button type="button" class="palette-chip" style="background:#a855f7" data-color="#a855f7" title="Mor"></button>
+          <button type="button" class="palette-chip" style="background:#ffffff" data-color="#ffffff" title="Beyaz"></button>
+          <button type="button" class="palette-chip" style="background:#64748b" data-color="#64748b" title="Gri"></button>
+          <button type="button" class="palette-chip" style="background:#09090b" data-color="#09090b" title="Siyah"></button>
+        </div>
+      </div>
+
+      <!-- SAĞ: Canlı 3B Model Önizlemesi + 64x64 Texture Minimap -->
+      <div class="flex flex-col items-center">
+        <div id="studio3DContainer" class="relative w-[220px] h-[280px] bg-gradient-to-b from-gray-900 via-gray-950 to-black rounded-lg border border-emerald-500/40 overflow-hidden shadow-inner">
+          <canvas id="studio3DCanvas"></canvas>
+          <div class="absolute bottom-1.5 left-2 right-2 text-center text-[10px] text-gray-400 bg-black/60 rounded px-1.5 py-0.5 pointer-events-none">
+            🖱️ Döndürmek için sürükleyin
+          </div>
+        </div>
+        <div class="flex items-center gap-3 mt-2">
+          <canvas id="studioMiniMap" width="64" height="64" class="skin-preview-box w-12 h-12" title="64x64 Tam Dokudaki Konum"></canvas>
+          <div class="text-[11px] text-gray-400">
+            <span class="block text-emerald-300 font-bold">3B Karakter</span>
+            Çizdikleriniz anında 3B model üzerinde güncellenir.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Şablonlar (Hazır Karakterler) -->
+    <div class="bg-gray-900/60 border border-gray-800 rounded-lg p-2.5 mb-3">
+      <div class="text-[11px] font-bold text-gray-300 mb-1.5 flex items-center justify-between">
+        <span>⚡ Hazır Şablon Yükle (Taban Olarak Kullan):</span>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <button id="templateSteveBtn" type="button" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 rounded text-xs text-cyan-300 font-semibold cursor-pointer">🧑 Steve</button>
+        <button id="templateAlexBtn" type="button" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 rounded text-xs text-orange-300 font-semibold cursor-pointer">👩 Alex</button>
+        <button id="templateZombieBtn" type="button" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 rounded text-xs text-emerald-300 font-semibold cursor-pointer">🧟 Zombi</button>
+        <button id="templateCreeperBtn" type="button" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 rounded text-xs text-green-300 font-semibold cursor-pointer">💥 Creeper</button>
+        <button id="templateCyborgBtn" type="button" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 rounded text-xs text-fuchsia-300 font-semibold cursor-pointer">🤖 Robot/Cyborg</button>
+        <button id="templateNinjaBtn" type="button" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 rounded text-xs text-red-300 font-semibold cursor-pointer">🥷 Gölge Ninja</button>
+        <button id="templateBlankBtn" type="button" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 rounded text-xs text-gray-400 font-semibold cursor-pointer">✨ Boş Şablon</button>
+      </div>
+    </div>
+
+    <!-- Alt Butonlar: Uygula / Yükle / İndir -->
+    <div class="flex flex-wrap gap-2 justify-between">
+      <div class="flex gap-2">
+        <label class="px-3 py-2 bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded-lg text-xs font-bold text-gray-200 cursor-pointer flex items-center gap-1.5">
+          <span>📥</span> <span>Skin (.png) Yükle</span>
+          <input type="file" id="studioFileInput" accept="image/png" class="hidden">
+        </label>
+        <button id="studioDownloadBtn" type="button" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded-lg text-xs font-bold text-gray-200 cursor-pointer flex items-center gap-1.5">
+          <span>📤</span> <span>Skin (.png) İndir</span>
+        </button>
+      </div>
+      <button id="studioApplySkinBtn" type="button" class="px-5 py-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black rounded-lg text-xs cursor-pointer shadow-lg flex items-center gap-1.5">
+        <span>✨</span> <span>Karakterime Uygula &amp; Kaydet</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB 2: MODEL EDİTÖRÜ (PROPORTIONS & FEATURES) -->
+  <div id="tabModelContent" class="hidden">
+    <p class="text-xs text-gray-300 mb-3 leading-relaxed">
+      Karakterinizin anatomik oranlarını (kafa, gövde, kol ve bacaklar) özelleştirin ve parlayan siber göz efektleri ekleyin. Değişiklikler diğer tüm oyunculara senkronize edilir!
+    </p>
+
+    <div class="bg-slate-900/90 border border-emerald-500/30 rounded-xl p-3.5 mb-3">
+      <div class="text-xs font-bold text-emerald-300 mb-2.5 uppercase">📐 Vücut Oranları &amp; Boyutlar</div>
+
+      <div class="setting-row">
+        <div class="setting-label"><span>🗿 Kafa Boyutu (Head Scale)</span><span id="modelHeadScaleVal">1.00x</span></div>
+        <input type="range" id="modelHeadScaleSlider" min="0.6" max="1.6" step="0.05" value="1.0" class="w-full accent-emerald-400">
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label"><span>👕 Gövde Genişliği (Torso Width / Depth)</span><span id="modelTorsoScaleVal">1.00x</span></div>
+        <input type="range" id="modelTorsoScaleSlider" min="0.7" max="1.5" step="0.05" value="1.0" class="w-full accent-emerald-400">
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label"><span>💪 Kol Kalınlığı (Arm Thickness - Alex 0.75x)</span><span id="modelArmThickVal">1.00x</span></div>
+        <input type="range" id="modelArmThickSlider" min="0.7" max="1.5" step="0.05" value="1.0" class="w-full accent-emerald-400">
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label"><span>📏 Kol Uzunluğu (Arm Length)</span><span id="modelArmLengthVal">1.00x</span></div>
+        <input type="range" id="modelArmLengthSlider" min="0.7" max="1.4" step="0.05" value="1.0" class="w-full accent-emerald-400">
+      </div>
+
+      <div class="setting-row mb-1">
+        <div class="setting-label"><span>🦵 Bacak Boyu &amp; Yükseklik (Leg Height)</span><span id="modelLegHeightVal">1.00x</span></div>
+        <input type="range" id="modelLegHeightSlider" min="0.7" max="1.4" step="0.05" value="1.0" class="w-full accent-emerald-400">
+      </div>
+    </div>
+
+    <!-- ÖZEL EFEKTLER & KATMANLAR -->
+    <div class="bg-slate-900/90 border border-cyan-500/30 rounded-xl p-3.5 mb-3">
+      <div class="text-xs font-bold text-cyan-300 mb-2.5 uppercase">✨ Özel Efektler &amp; Katmanlar</div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <label class="flex items-center space-x-2.5 cursor-pointer bg-gray-950/60 p-2 rounded-lg border border-gray-800">
+          <input type="checkbox" id="modelHatLayerToggle" checked class="w-4 h-4 accent-cyan-400">
+          <div>
+            <div class="font-bold text-white">🎩 2. Şapka / Saç Katmanı</div>
+            <div class="text-[10px] text-gray-400">3D saç ve şapka kaskını gösterir</div>
+          </div>
+        </label>
+
+        <div class="bg-gray-950/60 p-2 rounded-lg border border-gray-800 flex items-center justify-between">
+          <label class="flex items-center space-x-2.5 cursor-pointer">
+            <input type="checkbox" id="modelEyeGlowToggle" class="w-4 h-4 accent-fuchsia-400">
+            <div>
+              <div class="font-bold text-white">👁️ Parlayan Neon Gözler</div>
+              <div class="text-[10px] text-gray-400">Siber / Herobrine göz ışıması</div>
+            </div>
+          </label>
+          <input type="color" id="modelEyeColorInput" value="#00ffff" class="w-7 h-7 rounded border border-gray-700 bg-transparent cursor-pointer" title="Göz Neon Rengi">
+        </div>
+      </div>
+    </div>
+
+    <!-- HAZIR ORAN ŞABLONLARI -->
+    <div class="bg-gray-900/60 border border-gray-800 rounded-lg p-2.5 mb-3">
+      <div class="text-[11px] font-bold text-gray-300 mb-1.5">⚡ Hızlı Model Şablonları:</div>
+      <div class="flex flex-wrap gap-1.5">
+        <button id="presetModelSteve" type="button" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 rounded text-xs text-cyan-300 font-semibold cursor-pointer">Klasik (Steve)</button>
+        <button id="presetModelAlex" type="button" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 rounded text-xs text-orange-300 font-semibold cursor-pointer">Alex (İnce Kol)</button>
+        <button id="presetModelChibi" type="button" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 rounded text-xs text-purple-300 font-semibold cursor-pointer">Chibi (Minyon)</button>
+        <button id="presetModelTank" type="button" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 rounded text-xs text-emerald-300 font-semibold cursor-pointer">Dev Tank (Boksör)</button>
+        <button id="presetModelSlender" type="button" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 rounded text-xs text-blue-300 font-semibold cursor-pointer">Slender (Uzun)</button>
+        <button id="presetModelCyber" type="button" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 rounded text-xs text-fuchsia-300 font-semibold cursor-pointer">Siber Herobrine</button>
+      </div>
+    </div>
+
+    <!-- Model Butonları -->
+    <div class="flex justify-between gap-2">
+      <button id="modelResetBtn" type="button" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded-lg text-xs font-bold text-gray-300 cursor-pointer">
+        🔄 Varsayılan Oranlara Sıfırla
+      </button>
+      <button id="modelApplyBtn" type="button" class="px-6 py-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black rounded-lg text-xs cursor-pointer shadow-lg">
+        💾 Modeli Kaydet &amp; Uygula
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB 3: İSİM & KİMLİK (NICKNAME) -->
+  <div id="tabNameContent" class="hidden">
+    <div class="bg-gray-900/90 border border-cyan-500/40 rounded-xl p-4 mb-3">
+      <div class="text-xs font-bold text-cyan-300 mb-3 uppercase">👤 Oyuncu / Karakter Adı Ayarlama</div>
+      <p class="text-xs text-gray-300 mb-4 leading-relaxed">
+        Oyundaki adınızı istediğiniz gibi belirleyin! 'Anon' veya 'Steve' zorunluluğu yoktur. İsim değişikliğiniz anında sunucuya ve diğer tüm oyunculara aktarılır.
+      </p>
+
+      <div class="mb-3">
+        <label for="studioNickInput" class="text-xs font-bold text-gray-300 block mb-1.5">Yeni Oyuncu Adı (2 - 16 Karakter):</label>
+        <div class="flex gap-2">
+          <input id="studioNickInput" type="text" maxlength="16" placeholder="Karakter adınızı yazın..." class="flex-grow px-3 py-2 bg-black/80 border-2 border-cyan-500/60 rounded-lg text-white font-mono font-bold text-sm focus:outline-none focus:border-cyan-300">
+          <button id="studioRandomNickBtn" type="button" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-cyan-300 border border-cyan-500/40 rounded-lg font-bold text-xs cursor-pointer flex items-center gap-1">
+            <span>🎲</span> <span>Rastgele</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-gray-400 mb-3 bg-black/40 px-3 py-2 rounded-lg border border-gray-800">
+        <span>Mevcut Oyuncu Adınız:</span>
+        <span id="studioCurrentNickLabel" class="font-mono font-bold text-emerald-300">Steve_0000</span>
+      </div>
+
+      <button id="studioSaveNickBtn" type="button" class="w-full py-2.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-black rounded-lg text-xs cursor-pointer shadow-md">
+        ✅ İsmi Onayla &amp; Sunucuya Senkronize Et
+      </button>
+      <div id="studioNickFeedback" class="hidden mt-2 text-xs text-center font-mono font-bold"></div>
+    </div>
+  </div>
 </div>
  
 <div id="keybindsModal" class="no-select">
@@ -409,18 +689,94 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
   const $ = (id) => _d.getElementById(id);
   _d.addEventListener('contextmenu', (e) => e.preventDefault());
  
-  let _uid = 'Steve_' + Math.random().toString(36).substring(2, 6);
+  // OYUNCU KİMLİĞİ & ÖZELLEŞTİRİLEBİLİR İSİM (NICKNAME) SİSTEMİ
+  const COOL_NAMES = [
+    'EnderKnight', 'PortalMaster', 'PixelHero', 'RedstonePro', 'ShadowNinja',
+    'CyberSteve', 'TitanGamer', 'NovaStrike', 'CreeperHunter', 'BlockWizard',
+    'SkyWalker', 'VortexPro', 'QuantumBoy', 'IronWarrior', 'NeonPulse'
+  ];
+  function generateRandomCoolName() {
+    const base = COOL_NAMES[Math.floor(Math.random() * COOL_NAMES.length)];
+    const num = Math.floor(10 + Math.random() * 90);
+    return `${base}_${num}`;
+  }
+
+  let _uid = generateRandomCoolName();
+  try {
+    const savedName = localStorage.getItem('portal_sandbox_nickname');
+    if (savedName && savedName.trim().length >= 2) {
+      _uid = savedName.trim().substring(0, 16);
+    }
+  } catch (e) {}
+
   let _admPw = '';
+
+  // MODEL ORANLARI VE ÖZEL EFEKTLER (MODEL EDITOR)
+  let localModelParams = {
+    headScale: 1.0,
+    torsoScale: 1.0,
+    armThickness: 1.0,
+    armLength: 1.0,
+    legHeight: 1.0,
+    hatLayer: true,
+    eyeGlow: false,
+    eyeColor: '#00ffff'
+  };
+  try {
+    const savedMp = localStorage.getItem('portal_sandbox_model_params');
+    if (savedMp) {
+      const parsed = JSON.parse(savedMp);
+      localModelParams = Object.assign(localModelParams, parsed);
+    }
+  } catch (e) {}
+
   const _syncAnonUI = () => {
-    $('userAuthBadge').textContent = '👤 ' + _uid;
-    $('hudUserName').textContent = _uid;
+    if ($('userAuthBadge')) $('userAuthBadge').textContent = '👤 ' + _uid;
+    if ($('hudUserName')) $('hudUserName').textContent = _uid;
+    if ($('topBarNameLabel')) $('topBarNameLabel').textContent = _uid;
+    if ($('startPlayerNameInput') && $('startPlayerNameInput').value !== _uid) {
+      $('startPlayerNameInput').value = _uid;
+    }
+    if ($('studioNickInput') && $('studioNickInput').value !== _uid) {
+      $('studioNickInput').value = _uid;
+    }
+    if ($('studioCurrentNickLabel')) $('studioCurrentNickLabel').textContent = _uid;
   };
   _syncAnonUI();
- 
-  $('anonLoginBtn').addEventListener('click', () => {
-    _uid = 'Steve_' + Math.random().toString(36).substring(2, 6);
+
+  function changePlayerName(rawNewName) {
+    if (!rawNewName) return false;
+    let clean = String(rawNewName).replace(/[^a-zA-Z0-9_\-]/g, '').trim();
+    if (clean.length < 2) clean = 'Player_' + Math.floor(1000 + Math.random() * 9000);
+    if (clean.length > 16) clean = clean.substring(0, 16);
+    const oldId = _uid;
+    _uid = clean;
+    try { localStorage.setItem('portal_sandbox_nickname', _uid); } catch (e) {}
     _syncAnonUI();
+    if (oldId !== _uid && playerPortals[oldId]) {
+      playerPortals[_uid] = playerPortals[oldId];
+      delete playerPortals[oldId];
+    }
+    if (isConnected) {
+      sendPacket({ type: 'changeName', newName: _uid });
+    }
+    return true;
+  }
+
+  $('anonLoginBtn').addEventListener('click', () => {
+    changePlayerName(generateRandomCoolName());
   });
+  if ($('startRandomNameBtn')) {
+    $('startRandomNameBtn').addEventListener('click', () => {
+      changePlayerName(generateRandomCoolName());
+    });
+  }
+  if ($('startPlayerNameInput')) {
+    $('startPlayerNameInput').addEventListener('input', (e) => {
+      const val = e.target.value.replace(/[^a-zA-Z0-9_\-]/g, '').trim();
+      if (val.length >= 2) changePlayerName(val);
+    });
+  }
  
   const isTouchDevice = matchMedia('(pointer:coarse)').matches || ('ontouchstart' in _w);
   let mobileMode = isTouchDevice;
@@ -568,71 +924,31 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
   }
  
   // Minecraft Bloklu Karakter Modeli Oluşturucu (Steve / Alex / Custom)
-  function buildMinecraftHumanoid(skinCanvas) {
+  function buildMinecraftHumanoid(skinCanvas, modelParams = null) {
+    const mp = Object.assign({
+      headScale: 1.0,
+      torsoScale: 1.0,
+      armThickness: 1.0,
+      armLength: 1.0,
+      legHeight: 1.0,
+      hatLayer: true,
+      eyeGlow: false,
+      eyeColor: '#00ffff'
+    }, modelParams || {});
+
     const root = new THREE.Group();
     const texture = new THREE.CanvasTexture(skinCanvas);
     texture.magFilter = THREE.NearestFilter;
     texture.minFilter = THREE.NearestMipmapNearestFilter;
     const skinMat = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.85, metalness: 0.05, alphaTest: 0.05 });
- 
-    // Kafa: 0.52 x 0.52 x 0.52 (8x8x8 orantılı kutu)
-    const headGeo = new THREE.BoxGeometry(0.52, 0.52, 0.52);
-    applyMinecraftBoxUV(headGeo, 0, 0, 8, 8, 8);
-    const headMesh = new THREE.Mesh(headGeo, skinMat);
-    headMesh.castShadow = true;
-    const headGroup = new THREE.Group();
-    headGroup.position.y = 1.95;
-    headGroup.add(headMesh);
- 
-    // Kask / Şapka 2. Katman (Minecraft Hat Layer: 32,0)
-    const hatGeo = new THREE.BoxGeometry(0.56, 0.56, 0.56);
-    applyMinecraftBoxUV(hatGeo, 32, 0, 8, 8, 8);
-    const hatMat = new THREE.MeshStandardMaterial({ map: texture, transparent: true, alphaTest: 0.35, roughness: 0.85 });
-    const hatMesh = new THREE.Mesh(hatGeo, hatMat);
-    headGroup.add(hatMesh);
-    root.add(headGroup);
- 
-    // Gövde (Torso): 0.52 x 0.78 x 0.26 (8x12x4 orantılı kutu)
-    const torsoGeo = new THREE.BoxGeometry(0.52, 0.78, 0.26);
-    applyMinecraftBoxUV(torsoGeo, 16, 16, 8, 12, 4);
-    const torsoMesh = new THREE.Mesh(torsoGeo, skinMat);
-    torsoMesh.castShadow = true;
-    torsoMesh.position.y = 1.30;
-    root.add(torsoMesh);
- 
-    // Sol Kol (Off-Hand)
-    const armL = new THREE.Group();
-    armL.position.set(-0.39, 1.62, 0);
-    const armLGeo = new THREE.BoxGeometry(0.24, 0.78, 0.24);
-    applyMinecraftBoxUV(armLGeo, 32, 48, 4, 12, 4);
-    const armLMesh = new THREE.Mesh(armLGeo, skinMat);
-    armLMesh.castShadow = true;
-    armLMesh.position.y = -0.34;
-    armL.add(armLMesh);
- 
-    const offHandSlot = new THREE.Group();
-    offHandSlot.position.set(0, -0.68, -0.12);
-    armL.add(offHandSlot);
-    root.add(armL);
- 
-    // Sağ Kol (Main Hand)
-    const armR = new THREE.Group();
-    armR.position.set(0.39, 1.62, 0);
-    const armRGeo = new THREE.BoxGeometry(0.24, 0.78, 0.24);
-    applyMinecraftBoxUV(armRGeo, 40, 16, 4, 12, 4);
-    const armRMesh = new THREE.Mesh(armRGeo, skinMat);
-    armRMesh.castShadow = true;
-    armRMesh.position.y = -0.34;
-    armR.add(armRMesh);
- 
-    const weaponSlot = new THREE.Group();
-    weaponSlot.position.set(0, -0.68, -0.12);
-    armR.add(weaponSlot);
-    root.add(armR);
- 
+
+    const legH = 0.78 * mp.legHeight;
+    const hipY = 0.13 + legH;
+
     // Sol Bacak (Left Leg)
     const legL = new THREE.Group();
-    legL.position.set(-0.14, 0.91, 0);
+    legL.position.set(-0.14, hipY, 0);
+    legL.scale.set(1.0, mp.legHeight, 1.0);
     const legLGeo = new THREE.BoxGeometry(0.25, 0.78, 0.25);
     applyMinecraftBoxUV(legLGeo, 16, 48, 4, 12, 4);
     const legLMesh = new THREE.Mesh(legLGeo, skinMat);
@@ -640,10 +956,11 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
     legLMesh.position.y = -0.38;
     legL.add(legLMesh);
     root.add(legL);
- 
+
     // Sağ Bacak (Right Leg)
     const legR = new THREE.Group();
-    legR.position.set(0.14, 0.91, 0);
+    legR.position.set(0.14, hipY, 0);
+    legR.scale.set(1.0, mp.legHeight, 1.0);
     const legRGeo = new THREE.BoxGeometry(0.25, 0.78, 0.25);
     applyMinecraftBoxUV(legRGeo, 0, 16, 4, 12, 4);
     const legRMesh = new THREE.Mesh(legRGeo, skinMat);
@@ -651,15 +968,91 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
     legRMesh.position.y = -0.38;
     legR.add(legRMesh);
     root.add(legR);
- 
+
+    // Gövde (Torso): 0.52 x 0.78 x 0.26 (8x12x4 orantılı kutu)
+    const torsoGeo = new THREE.BoxGeometry(0.52, 0.78, 0.26);
+    applyMinecraftBoxUV(torsoGeo, 16, 16, 8, 12, 4);
+    const torsoMesh = new THREE.Mesh(torsoGeo, skinMat);
+    torsoMesh.castShadow = true;
+    torsoMesh.position.y = hipY + 0.39;
+    torsoMesh.scale.set(mp.torsoScale, 1.0, mp.torsoScale);
+    root.add(torsoMesh);
+
+    // Kafa Grubu
+    const headGroup = new THREE.Group();
+    headGroup.position.y = hipY + 0.78 + 0.26;
+    headGroup.scale.set(mp.headScale, mp.headScale, mp.headScale);
+    const headGeo = new THREE.BoxGeometry(0.52, 0.52, 0.52);
+    applyMinecraftBoxUV(headGeo, 0, 0, 8, 8, 8);
+    const headMesh = new THREE.Mesh(headGeo, skinMat);
+    headMesh.castShadow = true;
+    headGroup.add(headMesh);
+
+    // Kask / Şapka 2. Katman (Minecraft Hat Layer: 32,0)
+    const hatGeo = new THREE.BoxGeometry(0.56, 0.56, 0.56);
+    applyMinecraftBoxUV(hatGeo, 32, 0, 8, 8, 8);
+    const hatMat = new THREE.MeshStandardMaterial({ map: texture, transparent: true, alphaTest: 0.35, roughness: 0.85 });
+    const hatMesh = new THREE.Mesh(hatGeo, hatMat);
+    hatMesh.visible = !!mp.hatLayer;
+    headGroup.add(hatMesh);
+
+    // Parlayan Neon Gözler (Opsiyonel Siber/Herobrine Efekti)
+    let eyeMeshL = null, eyeMeshR = null;
+    if (mp.eyeGlow) {
+      const eyeMat = new THREE.MeshBasicMaterial({ color: mp.eyeColor || '#00ffff' });
+      const eyeGeo = new THREE.BoxGeometry(0.09, 0.045, 0.03);
+      eyeMeshL = new THREE.Mesh(eyeGeo, eyeMat);
+      eyeMeshL.position.set(-0.13, 0.03, 0.27);
+      eyeMeshR = new THREE.Mesh(eyeGeo, eyeMat);
+      eyeMeshR.position.set(0.13, 0.03, 0.27);
+      headGroup.add(eyeMeshL, eyeMeshR);
+    }
+    root.add(headGroup);
+
+    // Kollar (Gövde genişliğine göre dinamik yerleşir)
+    const armOffset = 0.26 * mp.torsoScale + 0.12 * mp.armThickness;
+    const shoulderY = hipY + 0.71;
+
+    // Sol Kol (Off-Hand)
+    const armL = new THREE.Group();
+    armL.position.set(-armOffset, shoulderY, 0);
+    armL.scale.set(mp.armThickness, mp.armLength, mp.armThickness);
+    const armLGeo = new THREE.BoxGeometry(0.24, 0.78, 0.24);
+    applyMinecraftBoxUV(armLGeo, 32, 48, 4, 12, 4);
+    const armLMesh = new THREE.Mesh(armLGeo, skinMat);
+    armLMesh.castShadow = true;
+    armLMesh.position.y = -0.34;
+    armL.add(armLMesh);
+
+    const offHandSlot = new THREE.Group();
+    offHandSlot.position.set(0, -0.68, -0.12);
+    armL.add(offHandSlot);
+    root.add(armL);
+
+    // Sağ Kol (Main Hand)
+    const armR = new THREE.Group();
+    armR.position.set(armOffset, shoulderY, 0);
+    armR.scale.set(mp.armThickness, mp.armLength, mp.armThickness);
+    const armRGeo = new THREE.BoxGeometry(0.24, 0.78, 0.24);
+    applyMinecraftBoxUV(armRGeo, 40, 16, 4, 12, 4);
+    const armRMesh = new THREE.Mesh(armRGeo, skinMat);
+    armRMesh.castShadow = true;
+    armRMesh.position.y = -0.34;
+    armR.add(armRMesh);
+
+    const weaponSlot = new THREE.Group();
+    weaponSlot.position.set(0, -0.68, -0.12);
+    armR.add(weaponSlot);
+    root.add(armR);
+
     return {
-      root, skinMat, headGroup, armL, armR, legL, legR,
-      weaponSlot, offHandSlot,
+      root, skinMat, headGroup, headMesh, hatMesh, torsoMesh, armL, armR, legL, legR,
+      weaponSlot, offHandSlot, eyeMeshL, eyeMeshR,
       currentWeaponId: null, currentPropKey: null,
-      walkPhase: 0, texture, skinCanvas
+      walkPhase: 0, texture, skinCanvas, modelParams: mp
     };
   }
- 
+
   function updateRigHeldItems(rig, weaponModeId, offHandPropKey) {
     if (!rig) return;
     if (rig.currentWeaponId !== weaponModeId && rig.weaponSlot) {
@@ -1010,23 +1403,25 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
   }
  
   // Yerel Minecraft Karakter Modelleri
-  let localRig = buildMinecraftHumanoid(defaultSteveCanvas);
+  let localRig = buildMinecraftHumanoid(defaultSteveCanvas, localModelParams);
   localRig.root.visible = false; scene.add(localRig.root);
-  let localPortalCloneRig = buildMinecraftHumanoid(defaultSteveCanvas);
+  let localPortalCloneRig = buildMinecraftHumanoid(defaultSteveCanvas, localModelParams);
   localPortalCloneRig.root.visible = false; scene.add(localPortalCloneRig.root);
- 
+
   function rebuildLocalAvatar() {
     scene.remove(localRig.root);
     scene.remove(localPortalCloneRig.root);
     const skinCvs = getActiveLocalSkinCanvas();
-    localRig = buildMinecraftHumanoid(skinCvs);
-    localPortalCloneRig = buildMinecraftHumanoid(skinCvs);
+    localRig = buildMinecraftHumanoid(skinCvs, localModelParams);
+    localPortalCloneRig = buildMinecraftHumanoid(skinCvs, localModelParams);
     localRig.root.scale.set(playerScale, playerScale, playerScale);
     localPortalCloneRig.root.scale.set(playerScale, playerScale, playerScale);
     localRig.root.visible = thirdPerson && !drivingCar && !marbleMode && !isShatteredLocal;
     localPortalCloneRig.root.visible = false;
     scene.add(localRig.root);
     scene.add(localPortalCloneRig.root);
+    updateRigHeldItems(localRig, fingerModeIdx, selectedObj);
+    updateRigHeldItems(localPortalCloneRig, fingerModeIdx, selectedObj);
   }
  
   function toggleCameraView() {
@@ -2787,7 +3182,8 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
     sendPacket({
       type: 'join', id: _uid, adminPass: _admPw,
       color: myColor, skin: mySkin, playerScale: playerScale,
-      x: playerBody.position.x, y: playerBody.position.y, z: playerBody.position.z, yaw: yawObj.rotation.y
+      x: playerBody.position.x, y: playerBody.position.y, z: playerBody.position.z, yaw: yawObj.rotation.y,
+      modelParams: localModelParams
     });
   }
  
@@ -2907,6 +3303,37 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
         }
         break;
       }
+      case 'nameChangeResult': {
+        if (msg.success) {
+          const oldId = _uid;
+          _uid = msg.newId;
+          if (oldId !== _uid && playerPortals[oldId]) {
+            playerPortals[_uid] = playerPortals[oldId];
+            delete playerPortals[oldId];
+          }
+          _syncAnonUI();
+          appendChatMessage('SİSTEM', '#34d399', `✅ Karakter adınız "${_uid}" olarak güncellendi.`);
+        } else {
+          appendChatMessage('UYARI', '#f43f5e', `❌ İsim değiştirilemedi: ${msg.reason || 'Kullanımda veya geçersiz'}`);
+        }
+        break;
+      }
+      case 'playerRenamed': {
+        if (msg.oldId && msg.newId && remotePlayers[msg.oldId]) {
+          const rp = remotePlayers[msg.oldId];
+          delete remotePlayers[msg.oldId];
+          rp.id = msg.newId;
+          remotePlayers[msg.newId] = rp;
+          drawNameplate(rp.np, msg.newId, rp.hp, rp.isAdmin);
+          if (rp.hitMesh) rp.hitMesh.userData.playerId = msg.newId;
+          if (playerPortals[msg.oldId]) {
+            playerPortals[msg.newId] = playerPortals[msg.oldId];
+            delete playerPortals[msg.oldId];
+          }
+          if (adminModal.style.display === 'block') renderAdminModal();
+        }
+        break;
+      }
       case 'playerUpdate': if (msg.id !== _uid) updateOrCreateRemotePlayer(msg); break;
       case 'playerLeave':
         removeRemotePlayer(msg.id);
@@ -2974,9 +3401,9 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
   }
  
   // Uzak Oyuncular İçin Minecraft Bloklu Modeli
-  function createRemotePlayer(id, skinKey = 'steve') {
+  function createRemotePlayer(id, skinKey = 'steve', modelParams = null) {
     const group = new THREE.Group();
-    const rig = buildMinecraftHumanoid(defaultSteveCanvas); group.add(rig.root);
+    const rig = buildMinecraftHumanoid(defaultSteveCanvas, modelParams); group.add(rig.root);
     const np = makeNameplateSprite(); drawNameplate(np, id, 100, false); group.add(np.sprite);
     const hitMesh = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.6, 1.3), new THREE.MeshBasicMaterial({ visible: false }));
     hitMesh.position.y = 1.3; hitMesh.userData = { isPlayer: true, playerId: id }; group.add(hitMesh);
@@ -2987,7 +3414,7 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
     const rpObj = {
       id, body: kb, driving: false, group, rig, np, hitMesh, marbleMesh: marbleM,
       mq: new THREE.Quaternion(), targetPos: new THREE.Vector3(0, 10, 0), prevPos: new THREE.Vector3(0, 10, 0),
-      targetRotY: 0, isShattered: false, skin: skinKey, hp: 100, isAdmin: false, remoteScale: 1.0,
+      targetRotY: 0, isShattered: false, skin: skinKey, modelParams: modelParams, hp: 100, isAdmin: false, remoteScale: 1.0,
       holdingWeapon: 0, holdingItem: 'ramp', swingTimer: 0
     };
     if (skinKey && skinKey.startsWith('data:')) {
@@ -2995,7 +3422,7 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
       im.onload = () => {
         const cvs = generateMinecraftSkinCanvas('custom', im);
         if (rpObj.rig) group.remove(rpObj.rig.root);
-        rpObj.rig = buildMinecraftHumanoid(cvs);
+        rpObj.rig = buildMinecraftHumanoid(cvs, rpObj.modelParams);
         rpObj.rig.root.scale.set(rpObj.remoteScale, rpObj.remoteScale, rpObj.remoteScale);
         group.add(rpObj.rig.root);
       };
@@ -3003,24 +3430,30 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
     } else if (skinKey && skinKey !== 'steve') {
       const cvs = generateMinecraftSkinCanvas(skinKey);
       if (rpObj.rig) group.remove(rpObj.rig.root);
-      rpObj.rig = buildMinecraftHumanoid(cvs);
+      rpObj.rig = buildMinecraftHumanoid(cvs, rpObj.modelParams);
       group.add(rpObj.rig.root);
     }
     return rpObj;
   }
- 
+
   function updateOrCreateRemotePlayer(d) {
-    if (!remotePlayers[d.id]) remotePlayers[d.id] = createRemotePlayer(d.id, d.skin || 'steve');
+    if (!remotePlayers[d.id]) remotePlayers[d.id] = createRemotePlayer(d.id, d.skin || 'steve', d.modelParams || null);
     const rp = remotePlayers[d.id];
     const newSkin = d.skin || 'steve';
-    if (newSkin !== rp.skin) {
+    const newParamsStr = JSON.stringify(d.modelParams || null);
+    const oldParamsStr = JSON.stringify(rp.modelParams || null);
+    const skinChanged = newSkin !== rp.skin;
+    const modelChanged = newParamsStr !== oldParamsStr;
+
+    if (skinChanged || modelChanged) {
       rp.skin = newSkin;
+      rp.modelParams = d.modelParams || null;
       if (newSkin.startsWith('data:')) {
         const im = new Image();
         im.onload = () => {
           const cvs = generateMinecraftSkinCanvas('custom', im);
           if (rp.rig) rp.group.remove(rp.rig.root);
-          rp.rig = buildMinecraftHumanoid(cvs);
+          rp.rig = buildMinecraftHumanoid(cvs, rp.modelParams);
           rp.rig.root.scale.set(rp.remoteScale, rp.remoteScale, rp.remoteScale);
           rp.group.add(rp.rig.root);
         };
@@ -3028,7 +3461,7 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
       } else {
         const cvs = generateMinecraftSkinCanvas(newSkin);
         if (rp.rig) rp.group.remove(rp.rig.root);
-        rp.rig = buildMinecraftHumanoid(cvs);
+        rp.rig = buildMinecraftHumanoid(cvs, rp.modelParams);
         rp.rig.root.scale.set(rp.remoteScale, rp.remoteScale, rp.remoteScale);
         rp.group.add(rp.rig.root);
       }
@@ -3078,7 +3511,8 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
       holdingWeapon: fingerModeIdx, holdingItem: selectedObj, isSwinging: (localArmSwing > 0.05),
       isShattered: isShatteredLocal, driving: !!drivingCar, portalPass: !!portalPass,
       rag: localRagdoll ? ragPose(localRagdoll) : undefined, marble: marbleMode,
-      mq: [playerBody.quaternion.x, playerBody.quaternion.y, playerBody.quaternion.z, playerBody.quaternion.w]
+      mq: [playerBody.quaternion.x, playerBody.quaternion.y, playerBody.quaternion.z, playerBody.quaternion.w],
+      modelParams: localModelParams
     });
     if (drivingCar) sendCarState(drivingCar);
   }
@@ -3086,7 +3520,7 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
   const escapeHTML = (s) => String(s).replace(/[&<>'"]/g, (t) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[t]));
   function appendChatMessage(uid, color, text) {
     const div = _d.createElement('div'); div.className = 'chat-msg';
-    div.innerHTML = `<span style="color:${isHex(color) ? color : '#facc15'};font-weight:bold">${escapeHTML(String(uid).substring(0, 14))}:</span> <span class="text-gray-200">${escapeHTML(text)}</span>`;
+    div.innerHTML = `<span style="color:${isHex(color) ? color : '#facc15'};font-weight:bold">${escapeHTML(String(uid).substring(0, 16))}:</span> <span class="text-gray-200">${escapeHTML(text)}</span>`;
     chatMessages.appendChild(div);
     while (chatMessages.children.length > 25) chatMessages.removeChild(chatMessages.firstChild);
     chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -4281,6 +4715,636 @@ body.mobile-mode #vehiclePrompt{bottom:185px;font-size:.78rem}
  
   applyWeaponModeUI();
   animate();
+
+  // =========================================================================
+  // KARAKTER STÜDYOSU: SKİN MAKER + MODEL EDİTÖRÜ + İSİM AYARLAMA MODÜLÜ
+  // =========================================================================
+  const skinStudioModal = $('skinStudioModal');
+  const studioDrawCanvas = $('studioDrawCanvas');
+  const studioDrawCtx = studioDrawCanvas ? studioDrawCanvas.getContext('2d') : null;
+  const studioMiniMap = $('studioMiniMap');
+  const studioMiniCtx = studioMiniMap ? studioMiniMap.getContext('2d') : null;
+
+  // 64x64 Ana Çalışma Kanvası
+  const workingSkinCanvas = _d.createElement('canvas');
+  workingSkinCanvas.width = 64; workingSkinCanvas.height = 64;
+  const workingCtx = workingSkinCanvas.getContext('2d');
+  workingCtx.imageSmoothingEnabled = false;
+
+  // Başlangıçta aktif skini kopyala
+  workingCtx.drawImage(getActiveLocalSkinCanvas(), 0, 0);
+
+  // Undo (Geri Al) Yığını
+  const studioUndoStack = [];
+  function pushStudioUndo() {
+    if (studioUndoStack.length > 25) studioUndoStack.shift();
+    studioUndoStack.push(workingCtx.getImageData(0, 0, 64, 64));
+  }
+
+  // Vücut Bölgeleri Tanımları
+  const SKIN_REGIONS = {
+    face:       { name: 'Ön Yüz', x: 8, y: 8, w: 8, h: 8 },
+    head_full:  { name: 'Kafa (Tam 360°)', x: 0, y: 0, w: 32, h: 16 },
+    hat:        { name: 'Şapka / Kask (2. Katman)', x: 32, y: 0, w: 32, h: 16 },
+    torso:      { name: 'Gövde (Ön)', x: 20, y: 20, w: 8, h: 12 },
+    torso_full: { name: 'Gövde (Tam)', x: 16, y: 16, w: 24, h: 16 },
+    arm_r:      { name: 'Sağ Kol', x: 40, y: 16, w: 16, h: 16 },
+    arm_l:      { name: 'Sol Kol', x: 32, y: 48, w: 16, h: 16 },
+    leg_r:      { name: 'Sağ Bacak', x: 0, y: 16, w: 16, h: 16 },
+    leg_l:      { name: 'Sol Bacak', x: 16, y: 48, w: 16, h: 16 },
+    all:        { name: 'Tüm 64x64 Texture', x: 0, y: 0, w: 64, h: 64 }
+  };
+  let currentRegionKey = 'face';
+  let activeTool = 'pen'; // 'pen', 'bucket', 'eraser', 'picker'
+  let activeColor = '#00aaaa';
+  let isStudioPainting = false;
+
+  // 2D Çizim Kanvasını Yenile
+  function renderStudioDrawCanvas() {
+    if (!studioDrawCtx) return;
+    const region = SKIN_REGIONS[currentRegionKey] || SKIN_REGIONS.all;
+    const dw = studioDrawCanvas.width, dh = studioDrawCanvas.height;
+    studioDrawCtx.imageSmoothingEnabled = false;
+    studioDrawCtx.clearRect(0, 0, dw, dh);
+
+    // Arka plan transparan dama tahtası deseni
+    const bgTile = 14;
+    for (let bx = 0; bx < dw; bx += bgTile) {
+      for (let by = 0; by < dh; by += bgTile) {
+        studioDrawCtx.fillStyle = ((bx / bgTile + by / bgTile) % 2 === 0) ? '#1e293b' : '#0f172a';
+        studioDrawCtx.fillRect(bx, by, bgTile, bgTile);
+      }
+    }
+
+    const cellW = dw / region.w;
+    const cellH = dh / region.h;
+
+    // Pikselleri çiz
+    const imgData = workingCtx.getImageData(region.x, region.y, region.w, region.h);
+    const d = imgData.data;
+    for (let ry = 0; ry < region.h; ry++) {
+      for (let rx = 0; rx < region.w; rx++) {
+        const idx = (ry * region.w + rx) * 4;
+        const a = d[idx + 3];
+        if (a > 0) {
+          studioDrawCtx.fillStyle = `rgba(${d[idx]},${d[idx+1]},${d[idx+2]},${a / 255})`;
+          studioDrawCtx.fillRect(Math.floor(rx * cellW), Math.floor(ry * cellH), Math.ceil(cellW), Math.ceil(cellH));
+        }
+      }
+    }
+
+    // Grid çizgileri
+    if ($('studioGridToggle') && $('studioGridToggle').checked) {
+      studioDrawCtx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      studioDrawCtx.lineWidth = 1;
+      studioDrawCtx.beginPath();
+      for (let rx = 0; rx <= region.w; rx++) {
+        const x = Math.round(rx * cellW) + 0.5;
+        studioDrawCtx.moveTo(x, 0); studioDrawCtx.lineTo(x, dh);
+      }
+      for (let ry = 0; ry <= region.h; ry++) {
+        const y = Math.round(ry * cellH) + 0.5;
+        studioDrawCtx.moveTo(0, y); studioDrawCtx.lineTo(dw, y);
+      }
+      studioDrawCtx.stroke();
+    }
+
+    // Minimap güncelle
+    renderStudioMiniMap();
+    if (studioPreviewRig && studioPreviewRig.texture) {
+      studioPreviewRig.texture.needsUpdate = true;
+    }
+  }
+
+  function renderStudioMiniMap() {
+    if (!studioMiniCtx) return;
+    studioMiniCtx.imageSmoothingEnabled = false;
+    studioMiniCtx.clearRect(0, 0, 64, 64);
+    studioMiniCtx.drawImage(workingSkinCanvas, 0, 0);
+    const region = SKIN_REGIONS[currentRegionKey] || SKIN_REGIONS.all;
+    studioMiniCtx.strokeStyle = '#34d399';
+    studioMiniCtx.lineWidth = 1;
+    studioMiniCtx.strokeRect(region.x + 0.5, region.y + 0.5, region.w - 1, region.h - 1);
+  }
+
+  // Piksel koordinatını hesapla
+  function getPixelFromMouse(e) {
+    const rect = studioDrawCanvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    const x = Math.max(0, Math.min(rect.width - 1, clientX - rect.left));
+    const y = Math.max(0, Math.min(rect.height - 1, clientY - rect.top));
+    const region = SKIN_REGIONS[currentRegionKey] || SKIN_REGIONS.all;
+    const cellW = rect.width / region.w;
+    const cellH = rect.height / region.h;
+    const col = Math.floor(x / cellW);
+    const row = Math.floor(y / cellH);
+    return {
+      col: Math.max(0, Math.min(region.w - 1, col)),
+      row: Math.max(0, Math.min(region.h - 1, row)),
+      px: Math.max(0, Math.min(63, region.x + col)),
+      py: Math.max(0, Math.min(63, region.y + row))
+    };
+  }
+
+  // Flood Fill (Kova Doldurma) Algoritması
+  function applyFloodFill(startPx, startPy, fillColorHex) {
+    const region = SKIN_REGIONS[currentRegionKey] || SKIN_REGIONS.all;
+    const imgData = workingCtx.getImageData(0, 0, 64, 64);
+    const d = imgData.data;
+
+    const startIdx = (startPy * 64 + startPx) * 4;
+    const sR = d[startIdx], sG = d[startIdx + 1], sB = d[startIdx + 2], sA = d[startIdx + 3];
+
+    // Yeni rengi parse et
+    const tempC = _d.createElement('canvas');
+    tempC.width = tempC.height = 1;
+    const tCtx = tempC.getContext('2d');
+    tCtx.fillStyle = fillColorHex;
+    tCtx.fillRect(0, 0, 1, 1);
+    const fillData = tCtx.getImageData(0, 0, 1, 1).data;
+    const fR = fillData[0], fG = fillData[1], fB = fillData[2], fA = fillData[3];
+
+    if (sR === fR && sG === fG && sB === fB && sA === fA) return;
+
+    const queue = [[startPx, startPy]];
+    const visited = new Uint8Array(64 * 64);
+    visited[startPy * 64 + startPx] = 1;
+
+    const matchStart = (x, y) => {
+      const idx = (y * 64 + x) * 4;
+      return d[idx] === sR && d[idx + 1] === sG && d[idx + 2] === sB && d[idx + 3] === sA;
+    };
+
+    while (queue.length > 0) {
+      const [cx, cy] = queue.pop();
+      const idx = (cy * 64 + cx) * 4;
+      d[idx] = fR; d[idx + 1] = fG; d[idx + 2] = fB; d[idx + 3] = fA;
+
+      const neighbors = [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]];
+      for (let i = 0; i < neighbors.length; i++) {
+        const [nx, ny] = neighbors[i];
+        if (nx >= region.x && nx < region.x + region.w && ny >= region.y && ny < region.y + region.h) {
+          const vIdx = ny * 64 + nx;
+          if (!visited[vIdx] && matchStart(nx, ny)) {
+            visited[vIdx] = 1;
+            queue.push([nx, ny]);
+          }
+        }
+      }
+    }
+    workingCtx.putImageData(imgData, 0, 0);
+  }
+
+  function applyStudioDrawAction(e, isStart = false) {
+    const pt = getPixelFromMouse(e);
+    if ($('studioCoordLabel')) {
+      $('studioCoordLabel').textContent = `X: ${pt.px} | Y: ${pt.py}`;
+    }
+
+    if (activeTool === 'picker') {
+      const p = workingCtx.getImageData(pt.px, pt.py, 1, 1).data;
+      if (p[3] > 0) {
+        const hex = '#' + ((1 << 24) + (p[0] << 16) + (p[1] << 8) + p[2]).toString(16).slice(1);
+        setStudioColor(hex);
+      }
+      setStudioTool('pen');
+      return;
+    }
+
+    if (isStart) pushStudioUndo();
+
+    if (activeTool === 'bucket') {
+      applyFloodFill(pt.px, pt.py, activeColor);
+      renderStudioDrawCanvas();
+      return;
+    }
+
+    if (activeTool === 'eraser') {
+      workingCtx.clearRect(pt.px, pt.py, 1, 1);
+    } else {
+      workingCtx.fillStyle = activeColor;
+      workingCtx.fillRect(pt.px, pt.py, 1, 1);
+    }
+    renderStudioDrawCanvas();
+  }
+
+  function setStudioTool(tool) {
+    activeTool = tool;
+    ['toolPenBtn', 'toolBucketBtn', 'toolEraserBtn', 'toolPickerBtn'].forEach((id) => {
+      const b = $(id);
+      if (b) b.classList.toggle('active', id.toLowerCase().includes(tool));
+    });
+  }
+
+  function setStudioColor(hex) {
+    activeColor = hex;
+    if ($('studioColorInput')) $('studioColorInput').value = hex;
+    if ($('studioColorHex')) $('studioColorHex').textContent = hex;
+  }
+
+  // Olay Dinleyicileri (Drawing Canvas Events)
+  if (studioDrawCanvas) {
+    studioDrawCanvas.addEventListener('pointerdown', (e) => {
+      isStudioPainting = true;
+      applyStudioDrawAction(e, true);
+    });
+    studioDrawCanvas.addEventListener('pointermove', (e) => {
+      const pt = getPixelFromMouse(e);
+      if ($('studioCoordLabel')) $('studioCoordLabel').textContent = `X: ${pt.px} | Y: ${pt.py}`;
+      if (isStudioPainting) applyStudioDrawAction(e, false);
+    });
+    _w.addEventListener('pointerup', () => { isStudioPainting = false; });
+  }
+
+  // Tool Butonları
+  if ($('toolPenBtn')) $('toolPenBtn').addEventListener('click', () => setStudioTool('pen'));
+  if ($('toolBucketBtn')) $('toolBucketBtn').addEventListener('click', () => setStudioTool('bucket'));
+  if ($('toolEraserBtn')) $('toolEraserBtn').addEventListener('click', () => setStudioTool('eraser'));
+  if ($('toolPickerBtn')) $('toolPickerBtn').addEventListener('click', () => setStudioTool('picker'));
+  if ($('toolUndoBtn')) $('toolUndoBtn').addEventListener('click', () => {
+    if (studioUndoStack.length > 0) {
+      const prev = studioUndoStack.pop();
+      workingCtx.putImageData(prev, 0, 0);
+      renderStudioDrawCanvas();
+    }
+  });
+  if ($('toolClearPartBtn')) $('toolClearPartBtn').addEventListener('click', () => {
+    pushStudioUndo();
+    const region = SKIN_REGIONS[currentRegionKey] || SKIN_REGIONS.all;
+    workingCtx.clearRect(region.x, region.y, region.w, region.h);
+    renderStudioDrawCanvas();
+  });
+  if ($('studioGridToggle')) $('studioGridToggle').addEventListener('change', renderStudioDrawCanvas);
+
+  if ($('studioRegionSelect')) {
+    $('studioRegionSelect').addEventListener('change', (e) => {
+      currentRegionKey = e.target.value;
+      renderStudioDrawCanvas();
+    });
+  }
+
+  if ($('studioColorInput')) {
+    $('studioColorInput').addEventListener('input', (e) => setStudioColor(e.target.value));
+  }
+
+  // Palet Renk Butonları
+  _d.querySelectorAll('.palette-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const c = btn.getAttribute('data-color');
+      if (c) {
+        setStudioColor(c);
+        if (activeTool === 'eraser' || activeTool === 'picker') setStudioTool('pen');
+      }
+    });
+  });
+
+  // Hazır Şablonlar
+  const STUDIO_TEMPLATES = {
+    steve: 'steve',
+    alex: 'alex',
+    zombie: 'zombie',
+    creeper: 'creeper',
+    cyborg: 'diamond',
+    ninja: 'skeleton',
+    blank: 'blank'
+  };
+
+  function loadStudioTemplate(key) {
+    pushStudioUndo();
+    if (key === 'blank') {
+      workingCtx.fillStyle = '#db9d75';
+      workingCtx.fillRect(0, 0, 64, 64);
+      // Hafif şablon çizgileri
+      workingCtx.fillStyle = '#00aaaa'; workingCtx.fillRect(16, 16, 24, 16);
+      workingCtx.fillStyle = '#293594'; workingCtx.fillRect(0, 16, 16, 16); workingCtx.fillRect(16, 48, 16, 16);
+    } else if (key === 'cyborg') {
+      const cvs = generateMinecraftSkinCanvas('steve');
+      const cctx = cvs.getContext('2d');
+      // Metalik yüz & neon siber vizör
+      cctx.fillStyle = '#475569'; cctx.fillRect(0, 0, 64, 64);
+      cctx.fillStyle = '#06b6d4'; cctx.fillRect(8, 12, 8, 2);
+      cctx.fillStyle = '#38bdf8'; cctx.fillRect(20, 20, 8, 4);
+      workingCtx.drawImage(cvs, 0, 0);
+    } else if (key === 'ninja') {
+      const cvs = _d.createElement('canvas'); cvs.width = cvs.height = 64;
+      const cctx = cvs.getContext('2d');
+      cctx.fillStyle = '#0f172a'; cctx.fillRect(0, 0, 64, 64);
+      cctx.fillStyle = '#ef4444'; cctx.fillRect(0, 10, 32, 2); // Kırmızı ninja bandı
+      cctx.fillStyle = '#db9d75'; cctx.fillRect(9, 12, 6, 2); // Göz boşluğu
+      cctx.fillStyle = '#ffffff'; cctx.fillRect(10, 12, 1, 1); cctx.fillRect(13, 12, 1, 1);
+      workingCtx.drawImage(cvs, 0, 0);
+    } else {
+      const cvs = generateMinecraftSkinCanvas(key);
+      workingCtx.drawImage(cvs, 0, 0);
+    }
+    renderStudioDrawCanvas();
+    if (studioPreviewRig && studioPreviewRig.texture) studioPreviewRig.texture.needsUpdate = true;
+  }
+
+  if ($('templateSteveBtn')) $('templateSteveBtn').addEventListener('click', () => loadStudioTemplate('steve'));
+  if ($('templateAlexBtn')) $('templateAlexBtn').addEventListener('click', () => loadStudioTemplate('alex'));
+  if ($('templateZombieBtn')) $('templateZombieBtn').addEventListener('click', () => loadStudioTemplate('zombie'));
+  if ($('templateCreeperBtn')) $('templateCreeperBtn').addEventListener('click', () => loadStudioTemplate('creeper'));
+  if ($('templateCyborgBtn')) $('templateCyborgBtn').addEventListener('click', () => loadStudioTemplate('cyborg'));
+  if ($('templateNinjaBtn')) $('templateNinjaBtn').addEventListener('click', () => loadStudioTemplate('ninja'));
+  if ($('templateBlankBtn')) $('templateBlankBtn').addEventListener('click', () => loadStudioTemplate('blank'));
+
+  // Karakterime Uygula
+  if ($('studioApplySkinBtn')) {
+    $('studioApplySkinBtn').addEventListener('click', () => {
+      customSkinCanvas = _d.createElement('canvas');
+      customSkinCanvas.width = 64; customSkinCanvas.height = 64;
+      customSkinCanvas.getContext('2d').drawImage(workingSkinCanvas, 0, 0);
+      customSkinDataUrl = customSkinCanvas.toDataURL('image/png');
+      mySkin = customSkinDataUrl;
+
+      if ($('skinSelect')) $('skinSelect').value = 'custom';
+      if ($('startSkinSelect')) $('startSkinSelect').value = 'custom';
+      updateSkinPreviewCanvas('settingsSkinCanvas', customSkinCanvas);
+      updateSkinPreviewCanvas('startSkinCanvas', customSkinCanvas);
+
+      rebuildLocalAvatar();
+      syncPlayerState(true);
+      appendChatMessage('SKİN', '#34d399', '✨ Karakter skini stüdyodan başarıyla kuşanıldı ve kaydedildi!');
+      closeSkinStudioModal();
+    });
+  }
+
+  // Skin PNG İndir
+  if ($('studioDownloadBtn')) {
+    $('studioDownloadBtn').addEventListener('click', () => {
+      const link = _d.createElement('a');
+      link.download = `${_uid}_skin.png`;
+      link.href = workingSkinCanvas.toDataURL('image/png');
+      link.click();
+    });
+  }
+
+  // Skin PNG Yükle
+  if ($('studioFileInput')) {
+    $('studioFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          pushStudioUndo();
+          workingCtx.clearRect(0, 0, 64, 64);
+          workingCtx.drawImage(img, 0, 0, 64, img.height === 32 ? 32 : 64);
+          if (img.height === 32) {
+            workingCtx.drawImage(workingSkinCanvas, 0, 16, 16, 16, 16, 48, 16, 16);
+            workingCtx.drawImage(workingSkinCanvas, 40, 16, 16, 16, 32, 48, 16, 16);
+          }
+          renderStudioDrawCanvas();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // 3B CANLI STÜDYO ÖNİZLEME MOTORU (Three.js Dedicated Studio Viewport)
+  // -------------------------------------------------------------------------
+  let studioPreviewRenderer = null;
+  let studioPreviewScene = null;
+  let studioPreviewCamera = null;
+  let studioPreviewRig = null;
+  let studio3DRotY = 0.4, studio3DPitch = 0.08;
+  let isDraggingStudio3D = false, studioLastMouseX = 0, studioLastMouseY = 0;
+
+  function initStudio3DPreview() {
+    const container = $('studio3DContainer');
+    const canvas = $('studio3DCanvas');
+    if (!container || !canvas || studioPreviewRenderer) return;
+
+    const w = 220, h = 280;
+    studioPreviewScene = new THREE.Scene();
+    studioPreviewCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 50);
+    studioPreviewCamera.position.set(0, 1.25, 4.4);
+
+    studioPreviewRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    studioPreviewRenderer.setSize(w, h);
+    studioPreviewRenderer.setPixelRatio(Math.min(_w.devicePixelRatio, 2));
+    studioPreviewRenderer.shadowMap.enabled = true;
+
+    // Aydınlatma
+    const ambLight = new THREE.AmbientLight(0xffffff, 0.7);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
+    keyLight.position.set(2, 4, 3); keyLight.castShadow = true;
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+    rimLight.position.set(-2, 2, -2);
+    studioPreviewScene.add(ambLight, keyLight, rimLight);
+
+    // Kaide / Platform
+    const pedestal = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.2, 1.3, 0.18, 32),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7, metalness: 0.2 })
+    );
+    pedestal.position.y = -0.09;
+    pedestal.receiveShadow = true;
+    studioPreviewScene.add(pedestal);
+
+    // Karakter Rig'i
+    studioPreviewRig = buildMinecraftHumanoid(workingSkinCanvas, localModelParams);
+    studioPreviewScene.add(studioPreviewRig.root);
+
+    // Mouse drag rotasyonu
+    container.addEventListener('pointerdown', (e) => {
+      isDraggingStudio3D = true;
+      studioLastMouseX = e.clientX;
+      studioLastMouseY = e.clientY;
+    });
+    _w.addEventListener('pointermove', (e) => {
+      if (!isDraggingStudio3D) return;
+      const dx = e.clientX - studioLastMouseX;
+      const dy = e.clientY - studioLastMouseY;
+      studioLastMouseX = e.clientX;
+      studioLastMouseY = e.clientY;
+      studio3DRotY += dx * 0.018;
+      studio3DPitch = Math.max(-0.4, Math.min(0.5, studio3DPitch + dy * 0.012));
+    });
+    _w.addEventListener('pointerup', () => { isDraggingStudio3D = false; });
+
+    function tickStudio() {
+      if (skinStudioModal && skinStudioModal.style.display === 'block') {
+        if (!isDraggingStudio3D) studio3DRotY += 0.005; // Yavaşça süzülsün
+        if (studioPreviewRig) {
+          studioPreviewRig.root.rotation.y = studio3DRotY;
+          studioPreviewCamera.position.y = 1.25 + studio3DPitch * 1.5;
+          studioPreviewCamera.lookAt(0, 1.1, 0);
+        }
+        studioPreviewRenderer.render(studioPreviewScene, studioPreviewCamera);
+      }
+      requestAnimationFrame(tickStudio);
+    }
+    requestAnimationFrame(tickStudio);
+  }
+
+  function rebuildStudioPreviewRig() {
+    if (!studioPreviewScene || !studioPreviewRig) return;
+    studioPreviewScene.remove(studioPreviewRig.root);
+    studioPreviewRig = buildMinecraftHumanoid(workingSkinCanvas, localModelParams);
+    studioPreviewScene.add(studioPreviewRig.root);
+  }
+
+  // -------------------------------------------------------------------------
+  // MODEL EDİTÖRÜ (PROPORTIONS & PRESETS)
+  // -------------------------------------------------------------------------
+  function syncModelEditorInputs() {
+    const mp = localModelParams;
+    const bindRange = (id, valId, v) => {
+      if ($(id)) $(id).value = v;
+      if ($(valId)) $(valId).textContent = Number(v).toFixed(2) + 'x';
+    };
+    bindRange('modelHeadScaleSlider', 'modelHeadScaleVal', mp.headScale);
+    bindRange('modelTorsoScaleSlider', 'modelTorsoScaleVal', mp.torsoScale);
+    bindRange('modelArmThickSlider', 'modelArmThickVal', mp.armThickness);
+    bindRange('modelArmLengthSlider', 'modelArmLengthVal', mp.armLength);
+    bindRange('modelLegHeightSlider', 'modelLegHeightVal', mp.legHeight);
+
+    if ($('modelHatLayerToggle')) $('modelHatLayerToggle').checked = !!mp.hatLayer;
+    if ($('modelEyeGlowToggle')) $('modelEyeGlowToggle').checked = !!mp.eyeGlow;
+    if ($('modelEyeColorInput')) $('modelEyeColorInput').value = mp.eyeColor || '#00ffff';
+  }
+
+  function handleModelSliderChange() {
+    localModelParams.headScale = parseFloat($('modelHeadScaleSlider').value);
+    localModelParams.torsoScale = parseFloat($('modelTorsoScaleSlider').value);
+    localModelParams.armThickness = parseFloat($('modelArmThickSlider').value);
+    localModelParams.armLength = parseFloat($('modelArmLengthSlider').value);
+    localModelParams.legHeight = parseFloat($('modelLegHeightSlider').value);
+    localModelParams.hatLayer = Boolean($('modelHatLayerToggle').checked);
+    localModelParams.eyeGlow = Boolean($('modelEyeGlowToggle').checked);
+    localModelParams.eyeColor = $('modelEyeColorInput').value;
+
+    syncModelEditorInputs();
+    rebuildStudioPreviewRig();
+  }
+
+  ['modelHeadScaleSlider', 'modelTorsoScaleSlider', 'modelArmThickSlider', 'modelArmLengthSlider', 'modelLegHeightSlider'].forEach((id) => {
+    if ($(id)) $(id).addEventListener('input', handleModelSliderChange);
+  });
+  if ($('modelHatLayerToggle')) $('modelHatLayerToggle').addEventListener('change', handleModelSliderChange);
+  if ($('modelEyeGlowToggle')) $('modelEyeGlowToggle').addEventListener('change', handleModelSliderChange);
+  if ($('modelEyeColorInput')) $('modelEyeColorInput').addEventListener('input', handleModelSliderChange);
+
+  // Model Ön Ayarları (Presets)
+  const MODEL_PRESETS = {
+    steve: { headScale: 1.0, torsoScale: 1.0, armThickness: 1.0, armLength: 1.0, legHeight: 1.0, hatLayer: true, eyeGlow: false, eyeColor: '#00ffff' },
+    alex: { headScale: 1.0, torsoScale: 0.95, armThickness: 0.75, armLength: 1.0, legHeight: 1.0, hatLayer: true, eyeGlow: false, eyeColor: '#00ffff' },
+    chibi: { headScale: 1.45, torsoScale: 0.85, armThickness: 0.85, armLength: 0.8, legHeight: 0.75, hatLayer: true, eyeGlow: false, eyeColor: '#00ffff' },
+    tank: { headScale: 0.85, torsoScale: 1.45, armThickness: 1.45, armLength: 1.15, legHeight: 1.15, hatLayer: true, eyeGlow: false, eyeColor: '#00ffff' },
+    slender: { headScale: 0.85, torsoScale: 0.8, armThickness: 0.75, armLength: 1.35, legHeight: 1.35, hatLayer: true, eyeGlow: false, eyeColor: '#00ffff' },
+    cyber: { headScale: 1.0, torsoScale: 1.05, armThickness: 1.1, armLength: 1.05, legHeight: 1.05, hatLayer: true, eyeGlow: true, eyeColor: '#00ffff' }
+  };
+
+  function applyModelPreset(key) {
+    if (MODEL_PRESETS[key]) {
+      localModelParams = Object.assign({}, MODEL_PRESETS[key]);
+      syncModelEditorInputs();
+      rebuildStudioPreviewRig();
+    }
+  }
+
+  if ($('presetModelSteve')) $('presetModelSteve').addEventListener('click', () => applyModelPreset('steve'));
+  if ($('presetModelAlex')) $('presetModelAlex').addEventListener('click', () => applyModelPreset('alex'));
+  if ($('presetModelChibi')) $('presetModelChibi').addEventListener('click', () => applyModelPreset('chibi'));
+  if ($('presetModelTank')) $('presetModelTank').addEventListener('click', () => applyModelPreset('tank'));
+  if ($('presetModelSlender')) $('presetModelSlender').addEventListener('click', () => applyModelPreset('slender'));
+  if ($('presetModelCyber')) $('presetModelCyber').addEventListener('click', () => applyModelPreset('cyber'));
+
+  if ($('modelResetBtn')) {
+    $('modelResetBtn').addEventListener('click', () => applyModelPreset('steve'));
+  }
+
+  if ($('modelApplyBtn')) {
+    $('modelApplyBtn').addEventListener('click', () => {
+      try { localStorage.setItem('portal_sandbox_model_params', JSON.stringify(localModelParams)); } catch (e) {}
+      rebuildLocalAvatar();
+      syncPlayerState(true);
+      appendChatMessage('MODEL', '#34d399', '✨ Karakter modeli ve oranları başarıyla uygulandı!');
+      closeSkinStudioModal();
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // İSİM & KİMLİK SEKME MANTIĞI
+  // -------------------------------------------------------------------------
+  if ($('studioRandomNickBtn')) {
+    $('studioRandomNickBtn').addEventListener('click', () => {
+      const n = generateRandomCoolName();
+      if ($('studioNickInput')) $('studioNickInput').value = n;
+    });
+  }
+
+  if ($('studioSaveNickBtn')) {
+    $('studioSaveNickBtn').addEventListener('click', () => {
+      const input = $('studioNickInput');
+      const feedback = $('studioNickFeedback');
+      if (!input) return;
+      const success = changePlayerName(input.value);
+      if (feedback) {
+        feedback.classList.remove('hidden');
+        if (success) {
+          feedback.className = 'mt-2 text-xs text-center font-mono font-bold text-emerald-400';
+          feedback.textContent = `✅ Oyuncu adınız "${_uid}" olarak güncellendi!`;
+        } else {
+          feedback.className = 'mt-2 text-xs text-center font-mono font-bold text-rose-400';
+          feedback.textContent = '❌ Geçersiz isim! 2-16 karakter giriniz.';
+        }
+        setTimeout(() => feedback.classList.add('hidden'), 3500);
+      }
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // MODAL AÇMA / KAPAMA & SEKME DEĞİŞTİRME
+  // -------------------------------------------------------------------------
+  function setStudioTab(tab) {
+    const tabs = ['tabSkin', 'tabModel', 'tabName'];
+    tabs.forEach((t) => {
+      const btn = $(t + 'Btn');
+      const content = $(t + 'Content');
+      const active = t.toLowerCase().includes(tab);
+      if (btn) btn.classList.toggle('active', active);
+      if (content) content.classList.toggle('hidden', !active);
+    });
+  }
+
+  if ($('tabSkinBtn')) $('tabSkinBtn').addEventListener('click', () => setStudioTab('skin'));
+  if ($('tabModelBtn')) $('tabModelBtn').addEventListener('click', () => setStudioTab('model'));
+  if ($('tabNameBtn')) $('tabNameBtn').addEventListener('click', () => setStudioTab('name'));
+
+  function openSkinStudioModal(tab = 'skin') {
+    if (!skinStudioModal) return;
+    setStudioTab(tab);
+    syncModelEditorInputs();
+    _syncAnonUI();
+    workingCtx.clearRect(0, 0, 64, 64);
+    workingCtx.drawImage(getActiveLocalSkinCanvas(), 0, 0);
+    renderStudioDrawCanvas();
+    skinStudioModal.style.display = 'block';
+    if (!studioPreviewRenderer) initStudio3DPreview();
+    else rebuildStudioPreviewRig();
+  }
+
+  function closeSkinStudioModal() {
+    if (skinStudioModal) skinStudioModal.style.display = 'none';
+  }
+
+  if ($('closeSkinStudioTop')) $('closeSkinStudioTop').addEventListener('click', closeSkinStudioModal);
+  if ($('startOpenStudioBtn')) $('startOpenStudioBtn').addEventListener('click', () => openSkinStudioModal('skin'));
+  if ($('topBarStudioBtn')) $('topBarStudioBtn').addEventListener('click', () => openSkinStudioModal('skin'));
+  if ($('topBarNameBtn')) $('topBarNameBtn').addEventListener('click', () => openSkinStudioModal('name'));
+  if ($('settingsOpenStudioBtn')) $('settingsOpenStudioBtn').addEventListener('click', () => {
+    if (settingsModal) settingsModal.style.display = 'none';
+    openSkinStudioModal('skin');
+  });
+
+
 })(window, document);
 </script>
 </body>
